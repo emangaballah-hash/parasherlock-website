@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PARASHERLOCK — Share your scan, un-Lock your diagnosis</title>
+<style>
+:root{
+  --bg:#051622; --bg2:#0a2f45; --cyan:#00e5ff; --gold:#ffd600;
+  --text:#e6f7ff; --muted:#8db8cc;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--text); line-height:1.6;
+  background:radial-gradient(circle at 20% 15%, #0e3b56 0%, var(--bg) 60%);
+  overflow-x:hidden;
+}
+.grid-bg{
+  position:fixed; inset:0; pointer-events:none; opacity:.12;
+  background-image:linear-gradient(rgba(0,229,255,.45) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,229,255,.45) 1px,transparent 1px);
+  background-size:48px 48px;
+  z-index:0;
+}
+header, section, footer { position:relative; z-index:1; }
+header{
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+  padding:1rem 5%; border-bottom:1px solid rgba(0,229,255,.25);
+  backdrop-filter:blur(8px);
+}
+.brand{
+  font-weight:900; font-size:1.55rem; letter-spacing:2px;
+  color:var(--gold); text-shadow:0 0 18px rgba(0,229,255,.55);
+  display:flex; align-items:center; gap:8px;
+}
+.brand .o{
+  display:inline-flex; width:32px; height:32px; border:3px solid var(--cyan);
+  border-radius:50%; align-items:center; justify-content:center;
+  box-shadow:0 0 16px var(--cyan); font-size:1rem; color:var(--cyan);
+}
+nav a{
+  color:var(--text); text-decoration:none; margin-left:1.3rem;
+  font-weight:600; font-size:.95rem;
+}
+nav a:hover{color:var(--gold)}
+.hero{
+  text-align:center; padding:4.2rem 6% 3.4rem;
+  background:radial-gradient(circle at 50% 35%,rgba(0,229,255,.18),transparent 62%);
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,4rem); font-weight:900; letter-spacing:3px;
+  color:var(--gold); text-shadow:0 0 26px rgba(255,214,0,.45);
+}
+.hero h2{
+  font-size:clamp(1.15rem,2.3vw,1.8rem); color:var(--cyan); font-weight:700;
+  margin-top:.4rem; text-shadow:0 0 18px rgba(0,229,255,.65);
+}
+.hero .subtitle{margin-top:.8rem; color:var(--muted); letter-spacing:1px; font-size:1.05rem}
+.badges{margin-top:1.6rem; display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap}
+.badge{
+  padding:.45rem 1rem; border:1px solid var(--cyan); border-radius:999px;
+  color:var(--cyan); font-weight:600; font-size:.85rem; background:rgba(0,229,255,.08);
+  box-shadow:0 0 12px rgba(0,229,255,.2);
+}
+.cta{margin-top:2rem}
+.btn{
+  display:inline-block; padding:.9rem 2rem; border-radius:999px; font-weight:800;
+  text-decoration:none; color:#04131c;
+  background:linear-gradient(135deg,var(--cyan),#00b8d4);
+  box-shadow:0 0 24px rgba(0,229,255,.6);
+  transition:transform .2s, box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px); box-shadow:0 0 34px rgba(255,214,0,.75)}
+section{padding:3.6rem 7%; max-width:1200px; margin:0 auto}
+.section-title{
+  text-align:center; font-size:1.7rem; color:var(--cyan);
+  margin-bottom:2rem; text-shadow:0 0 14px rgba(0,229,255,.5);
+}
+.pipeline{display:flex; flex-wrap:wrap; gap:1rem; justify-content:center}
+.step{
+  background:rgba(0,229,255,.08); border:1px dashed var(--cyan);
+  border-radius:12px; padding:1rem 1.2rem; min-width:210px; text-align:center;
+}
+.step strong{color:var(--cyan); display:block; margin-bottom:.3rem}
+.stats{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1rem; text-align:center;
+}
+.stat{
+  border:1px solid rgba(255,214,0,.4); border-radius:14px;
+  padding:1.3rem; background:rgba(255,214,0,.05);
+}
+.stat .num{font-size:1.9rem; font-weight:900; color:var(--gold)}
+.stat .lbl{color:var(--muted); font-size:.88rem; margin-top:.25rem}
+.cards{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:1.3rem; margin-top:1.6rem;
+}
+.card{
+  background:rgba(10,47,69,.55); border:1px solid rgba(0,229,255,.3);
+  border-radius:16px; padding:1.5rem;
+  box-shadow:inset 0 0 22px rgba(0,229,255,.06), 0 8px 24px rgba(0,0,0,.35);
+}
+.card h4{color:var(--gold); margin-bottom:.5rem}
+.card p{color:var(--muted); font-size:.95rem}
+.author-card{
+  text-align:center; max-width:780px; margin:0 auto;
+  border-color:rgba(255,214,0,.45);
+  background:linear-gradient(180deg, rgba(10,47,69,.75), rgba(5,22,34,.85));
+}
+.author-name{
+  font-size:1.35rem; font-weight:800; color:var(--gold);
+  margin-bottom:.25rem;
+}
+.author-role{
+  color:var(--cyan); font-weight:600; margin-bottom:.6rem;
+}
+.author-affil{
+  color:var(--text); font-size:.98rem; margin-bottom:1rem;
+}
+.author-links{
+  display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin-top:1rem;
+}
+.author-links a{
+  color:var(--cyan); text-decoration:none; font-size:.92rem;
+  border:1px solid rgba(0,229,255,.35); padding:.45rem .9rem;
+  border-radius:999px; background:rgba(0,229,255,.07);
+}
+.author-links a:hover{color:var(--gold); border-color:var(--gold)}
+footer{
+  text-align:center; padding:2rem 5%;
+  border-top:1px solid rgba(0,229,255,.2);
+  color:var(--muted); font-size:.85rem;
+}
+footer a{ color:var(--cyan); text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<header>
+  <div class="brand">PARASHERL<span class="o">🔍</span>CK</div>
+  <nav>
+    <a href="#how">How It Works</a>
+    <a href="#results">Results</a>
+    <a href="#research">Research</a>
+    <a href="#author">Author</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>PARASHERLOCK</h1>
+  <h2>Share your scan, un-Lock your diagnosis</h2>
+  <p class="subtitle">The Digital Diagnostic Platform of Intestinal Parasites</p>
+
+  <div class="badges">
+    <span class="badge">100% Offline Mobile AI</span>
+    <span class="badge">YOLOv8s Detection</span>
+    <span class="badge">EfficientNet-B0 Classification</span>
+    <span class="badge">22 Diagnostic Classes</span>
+  </div>
+
+  <div class="cta">
+    <a class="btn" href="mailto:emangaballah@du.edu.eg?subject=Parasherlock%20Research%20Collaboration">
+      Request Research Collaboration
+    </a>
+  </div>
+</section>
+
+<section id="how">
+  <h3 class="section-title">How PARASHERLOCK Works</h3>
+  <div class="pipeline">
+    <div class="step"><strong>1. Microscopic Scan</strong>Capture or load a stool microscopy image directly on the phone.</div>
+    <div class="step"><strong>2. YOLOv8s Detection</strong>Localizes suspected parasite eggs offline with bounding boxes.</div>
+    <div class="step"><strong>3. EfficientNet-B0</strong>Classifies each crop across 22 classes including Background_Artifact.</div>
+    <div class="step"><strong>4. Un-Lock Diagnosis</strong>Fusion confidence & specificity gate outputs the diagnostic result.</div>
+  </div>
+</section>
+
+<section id="results">
+  <h3 class="section-title">Validated Performance</h3>
+  <div class="stats">
+    <div class="stat"><div class="num">99.34%</div><div class="lbl">EfficientNet-B0 Validation Accuracy</div></div>
+    <div class="stat"><div class="num">98.7%</div><div class="lbl">Fusion Sensitivity (Sampled Test)</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">Fusion Specificity (Sampled Test)</div></div>
+    <div class="stat"><div class="num">22</div><div class="lbl">Unified Parasite + Artifact Classes</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>Privacy-First</h4>
+      <p>All inference runs on-device using exported ONNX/TFLite models. Images never leave the clinic phone.</p>
+    </div>
+    <div class="card">
+      <h4>Built for Low-Resource Settings</h4>
+      <p>Designed for areas with limited internet and no immediate access to specialist parasitologists.</p>
+    </div>
+    <div class="card">
+      <h4>Hard-Negative Specificity</h4>
+      <p>Trained with 35,191 background patches to minimize false positives.</p>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <h3 class="section-title">Training & Data Foundation</h3>
+  <div class="cards">
+    <div class="card">
+      <h4>Chula-ParasiteEgg-11</h4>
+      <p>11 intestinal parasite classes with bounding boxes for detector training and crop generation.</p>
+    </div>
+    <div class="card">
+      <h4>ParasitoBank</h4>
+      <p>779 images, 1,620 bounding boxes, 13 species integrated into a harmonized taxonomy.</p>
+    </div>
+    <div class="card">
+      <h4>Deployment Ready</h4>
+      <p>Exported to ONNX and TFLite/LiteRT for offline Android/iOS inference.</p>
+    </div>
+  </div>
+</section>
+
+<section id="author">
+  <h3 class="section-title">Inventor & Principal Researcher</h3>
+  <div class="card author-card">
+    <div class="author-name">Dr. Eman Mohamed Gaballah</div>
+    <div class="author-role">Founder, Inventor & Principal Researcher — PARASHERLOCK</div>
+    <div class="author-affil">
+      Medical Parasitology Department, Faculty of Medicine,<br />
+      Damietta University, Egypt
+    </div>
+    <p style="color:var(--muted); font-size:.95rem; max-width:620px; margin:0 auto 1rem;">
+      Designed and developed the PARASHERLOCK offline AI diagnostic platform for intestinal parasite microscopy,
+      including dataset harmonization, two-stage YOLOv8s–EfficientNet-B0 training, fusion evaluation, and offline deployment.
+    </p>
+    <div class="author-links">
+      <a href="mailto:emangaballah@du.edu.eg">📧 emangaballah@du.edu.eg</a>
+      <a href="https://orcid.org/0000-0002-7512-1726" target="_blank" rel="noopener">🆔 ORCID: 0000-0002-7512-1726</a>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h3 class="section-title">Research & Publication</h3>
+  <div class="card" style="text-align:center; max-width:720px; margin:0 auto;">
+    <p style="margin-bottom:1rem;">
+      Parasherlock is a research-stage offline diagnostic platform for intestinal parasite screening.
+      For academic collaboration, clinical validation partnerships, publishing inquiries, or demo requests,
+      please contact Dr. Eman Mohamed Gaballah at the Medical Parasitology Department, Damietta University.
+    </p>
+    <a class="btn" href="mailto:emangaballah@du.edu.eg?subject=Parasherlock%20Collaboration">
+      Contact the Research Team
+    </a>
+  </div>
+</section>
+
+<footer>
+  © 2026 Dr. Eman Mohamed Gaballah — Medical Parasitology Department, Faculty of Medicine, Damietta University, Egypt.<br />
+  PARASHERLOCK — Research Prototype • Not a certified medical device • For research and educational evaluation only.<br />
+  Email: <a href="mailto:emangaballah@du.edu.eg">emangaballah@du.edu.eg</a> • 
+  ORCID: <a href="https://orcid.org/0000-0002-7512-1726" target="_blank" rel="noopener">https://orcid.org/0000-0002-7512-1726</a>
+</footer>
+</body>
+</html>
